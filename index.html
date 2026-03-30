@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>wandr</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#111111;--ink2:#333;--muted:#888;--stone:#E8E8E8;--faint:#CCCCCC;
+  --white:#FFFFFF;--off:#F7F7F7;
+  --blue:#1B3A8C;--blue-l:#E8EDFB;
+  --sage:#3D6B5A;--sage-l:#E4F0EC;
+}
+html,body{height:100%;font-family:'DM Sans',sans-serif;color:var(--ink);background:white;overflow-x:hidden}
+
+/* ── STEPS ── */
+.step{display:none;min-height:100vh;flex-direction:column}
+.step.active{display:flex}
+
+/* ══════════════════════════════
+   STEP 1 — WHERE
+══════════════════════════════ */
+#step-where{align-items:center;justify-content:center;position:relative;background:white}
+
+.top-nav{position:absolute;top:0;left:0;right:0;padding:28px 40px;display:flex;align-items:center;justify-content:space-between}
+.nav-logo{font-family:'Sora',sans-serif;font-size:19px;font-weight:800;color:var(--ink);letter-spacing:-0.3px}
+.nav-links{display:flex;gap:28px;align-items:center}
+.nav-link{font-size:13px;font-weight:400;color:var(--muted);cursor:pointer;transition:color 0.15s}
+.nav-link:hover{color:var(--ink)}
+
+.where-center{width:100%;max-width:520px;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 20px}
+.where-headline{font-family:'Sora',sans-serif;font-size:clamp(36px,5vw,60px);font-weight:800;color:var(--ink);letter-spacing:-2px;line-height:1.05;margin-bottom:36px}
+
+.search-wrap{width:100%;position:relative;margin-bottom:16px}
+.search-input{width:100%;padding:18px 60px 18px 44px;border:1.5px solid var(--stone);border-radius:14px;font-family:'DM Sans',sans-serif;font-size:16px;font-weight:400;color:var(--ink);background:white;outline:none;transition:border-color 0.2s,box-shadow 0.2s;-webkit-appearance:none}
+.search-input::placeholder{color:#ccc}
+.search-input:focus{border-color:var(--ink);box-shadow:0 0 0 4px rgba(17,17,17,0.06)}
+.search-icon-left{position:absolute;left:16px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--muted)}
+.search-icon-left svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.search-arrow{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:36px;height:36px;background:var(--ink);border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s;border:none}
+.search-arrow:hover{background:#333;transform:translateY(-50%) scale(1.05)}
+.search-arrow svg{width:16px;height:16px;fill:none;stroke:white;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+
+/* Dropdown */
+.dest-dropdown{position:absolute;top:calc(100% + 8px);left:0;right:0;background:white;border:1.5px solid var(--stone);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,0.12);z-index:100;overflow:hidden;display:none;max-height:320px;overflow-y:auto}
+.dest-dropdown.open{display:block}
+.dd-section-label{padding:12px 18px 6px;font-size:10px;font-weight:700;color:var(--faint);letter-spacing:0.1em;text-transform:uppercase}
+.dd-item{display:flex;align-items:center;gap:14px;padding:11px 18px;cursor:pointer;transition:background 0.1s}
+.dd-item:hover,.dd-item.highlighted{background:var(--off)}
+.dd-icon{width:34px;height:34px;border-radius:8px;background:var(--off);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px}
+.dd-item:hover .dd-icon,.dd-item.highlighted .dd-icon{background:#EBEBEB}
+.dd-name{font-size:15px;font-weight:500;color:var(--ink);text-align:left}
+.dd-type{font-size:12px;font-weight:300;color:var(--muted);margin-top:1px;text-align:left}
+.dd-match{color:var(--ink);font-weight:700}
+.dd-empty{padding:20px 18px;font-size:14px;color:var(--muted);font-weight:300;text-align:center}
+
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+.chip{padding:8px 16px;border:1px solid var(--stone);border-radius:20px;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;transition:all 0.15s;background:white;font-family:'DM Sans',sans-serif}
+.chip:hover{border-color:var(--ink);color:var(--ink)}
+
+.where-footer{position:absolute;bottom:0;left:0;right:0;padding:24px 40px;display:flex;align-items:center;justify-content:space-between}
+.wf-left{font-size:11px;font-weight:300;color:var(--faint);letter-spacing:0.06em;text-transform:uppercase}
+.wf-middle{display:flex;gap:40px}
+.wf-stat{text-align:center}
+.wf-num{font-family:'Sora',sans-serif;font-size:18px;font-weight:800;color:var(--ink);display:block;letter-spacing:-0.5px}
+.wf-label{font-size:10px;font-weight:400;color:var(--faint);letter-spacing:0.1em;text-transform:uppercase;margin-top:2px}
+.wf-div{width:1px;height:28px;background:var(--stone)}
+
+/* ══════════════════════════════
+   STEP 2 — WHEN
+══════════════════════════════ */
+#step-when{align-items:center;justify-content:center;padding:80px 20px 40px;position:relative;background:white}
+
+.step-back{position:absolute;top:28px;left:32px;font-size:12px;font-weight:400;color:var(--muted);cursor:pointer;transition:color 0.15s;background:none;border:none;font-family:'DM Sans',sans-serif;letter-spacing:0.06em;text-transform:uppercase}
+.step-back:hover{color:var(--ink)}
+.step-logo{position:absolute;top:28px;left:50%;transform:translateX(-50%);font-family:'Sora',sans-serif;font-size:18px;font-weight:800;color:var(--ink)}
+
+.step-dots{display:flex;gap:5px;justify-content:center;margin-bottom:36px}
+.sd{width:6px;height:6px;border-radius:50%;background:var(--stone);transition:all 0.2s}
+.sd.active{background:var(--ink);width:18px;border-radius:3px}
+.sd.done{background:var(--ink)}
+
+.when-content{width:100%;max-width:480px;text-align:center}
+.dest-badge{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;background:var(--off);border-radius:20px;font-size:13px;font-weight:500;color:var(--ink2);margin-bottom:24px}
+.when-headline{font-family:'Sora',sans-serif;font-size:clamp(28px,4vw,44px);font-weight:800;color:var(--ink);letter-spacing:-1.5px;line-height:1.05;margin-bottom:28px}
+
+.dur-pills{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-bottom:18px}
+.dur-pill{padding:7px 15px;border:1px solid var(--stone);border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;transition:all 0.15s;background:white;font-family:'DM Sans',sans-serif;color:var(--muted)}
+.dur-pill:hover{border-color:var(--ink);color:var(--ink)}
+.dur-pill.active{background:var(--ink);border-color:var(--ink);color:white}
+
+.cal-card{background:white;border:1.5px solid var(--stone);border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.06);margin-bottom:14px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--stone)}
+.cal-nav-btn{width:30px;height:30px;border-radius:8px;border:1px solid var(--stone);background:white;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all 0.15s;color:var(--ink2);font-family:'DM Sans',sans-serif}
+.cal-nav-btn:hover{background:var(--off);border-color:#ccc}
+.cal-month{font-family:'Sora',sans-serif;font-size:15px;font-weight:700;color:var(--ink)}
+.cal-body{padding:12px 16px}
+.cal-dow{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px}
+.cal-dow span{text-align:center;font-size:10px;font-weight:600;color:var(--muted);padding:3px}
+.cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cday{height:38px;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;font-size:13px;font-weight:400;color:var(--ink);transition:all 0.12s}
+.cday:hover:not(.empty):not(.past){background:var(--off)}
+.cday.empty,.cday.past{color:#ddd;cursor:default}
+.cday.today{font-weight:700}
+.cday.sel-start,.cday.sel-end{background:var(--ink)!important;color:white!important;font-weight:700}
+.cday.sel-start{border-radius:8px 0 0 8px}
+.cday.sel-end{border-radius:0 8px 8px 0}
+.cday.in-range{background:var(--off);color:var(--ink);border-radius:0}
+.cday.sel-start.sel-end{border-radius:8px!important}
+
+.date-row{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--stone)}
+.date-box{padding:12px 16px;cursor:pointer}
+.date-box:first-child{border-right:1px solid var(--stone)}
+.db-label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px}
+.db-val{font-size:14px;font-weight:600;color:var(--ink)}
+.db-val.ph{color:#ccc;font-weight:400}
+
+.go-btn{width:100%;padding:17px;background:var(--ink);color:white;border:none;border-radius:12px;font-family:'Sora',sans-serif;font-size:16px;font-weight:700;cursor:pointer;transition:all 0.2s;letter-spacing:-0.3px}
+.go-btn:hover{background:#222;transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,0,0,0.15)}
+.go-btn:active{transform:translateY(0)}
+.go-btn:disabled{background:var(--stone);cursor:not-allowed;transform:none;box-shadow:none;color:#aaa}
+
+/* ══════════════════════════════
+   STEP 3 — CONFIRMATION
+══════════════════════════════ */
+#step-results{background:white}
+
+.results-nav{display:flex;align-items:center;justify-content:space-between;padding:20px 32px;border-bottom:1px solid var(--stone);flex-shrink:0}
+.rn-logo{font-family:'Sora',sans-serif;font-size:18px;font-weight:800;color:var(--ink)}
+.rn-trip{display:flex;align-items:center;gap:8px;padding:7px 12px;background:var(--off);border-radius:8px;cursor:pointer;transition:background 0.15s}
+.rn-trip:hover{background:var(--stone)}
+.rn-dest{font-size:13px;font-weight:600;color:var(--ink)}
+.rn-dates{font-size:11px;color:var(--muted);font-weight:400;margin-top:1px}
+.rn-edit{font-size:11px;color:var(--muted);font-weight:500;margin-left:4px}
+
+.confirm-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 24px;text-align:center}
+.confirm-check{width:60px;height:60px;background:var(--off);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:28px}
+.confirm-check svg{width:26px;height:26px;stroke:var(--ink);fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.confirm-headline{font-family:'Sora',sans-serif;font-size:clamp(30px,4vw,48px);font-weight:800;color:var(--ink);letter-spacing:-1.5px;line-height:1.05;margin-bottom:14px}
+.confirm-sub{font-size:16px;font-weight:300;color:var(--muted);line-height:1.7;max-width:400px;margin-bottom:6px}
+.confirm-dates{font-size:13px;font-weight:300;color:var(--faint);margin-bottom:44px}
+.confirm-dest{color:var(--ink);font-weight:500}
+
+.email-wrap{width:100%;max-width:400px;margin-bottom:10px}
+.email-row{display:flex;gap:0;border:1.5px solid var(--stone);border-radius:12px;overflow:hidden;transition:border-color 0.2s}
+.email-row:focus-within{border-color:var(--ink)}
+.email-input{flex:1;padding:14px 18px;border:none;outline:none;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:300;color:var(--ink);background:white}
+.email-input::placeholder{color:#ccc}
+.email-btn{padding:14px 22px;background:var(--ink);color:white;border:none;font-family:'Sora',sans-serif;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background 0.15s;letter-spacing:-0.2px}
+.email-btn:hover{background:#222}
+.email-success{display:none;padding:14px 18px;background:var(--sage-l);border-radius:10px;font-size:14px;font-weight:500;color:var(--sage);text-align:center}
+.email-hint{font-size:11px;font-weight:300;color:var(--faint);margin-top:8px}
+
+.confirm-divider{width:40px;height:1px;background:var(--stone);margin:28px 0}
+.confirm-share-label{font-size:13px;color:var(--muted);margin-bottom:14px}
+.confirm-actions{display:flex;gap:10px}
+.confirm-btn{padding:10px 20px;border:1px solid var(--stone);border-radius:8px;background:white;font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:background 0.15s;color:var(--ink2);font-weight:400}
+.confirm-btn:hover{background:var(--off)}
+</style>
+</head>
+<body>
+
+<!-- ══ STEP 1: WHERE ══ -->
+<div id="step-where" class="step active">
+  <nav class="top-nav">
+    <div class="nav-logo">wandr</div>
+    <div class="nav-links">
+      <div class="nav-link">Explore</div>
+      <div class="nav-link">Community</div>
+      <div class="nav-link">Sign in</div>
+    </div>
+  </nav>
+
+  <div class="where-center">
+    <h1 class="where-headline">Where do you<br>want to go?</h1>
+    <div class="search-wrap">
+      <div class="search-icon-left">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="22" y2="22"/></svg>
+      </div>
+      <input class="search-input" type="text" id="dest-input" placeholder="City, country or place" autocomplete="off">
+      <button class="search-arrow" id="search-btn">
+        <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+      <div class="dest-dropdown" id="dest-dropdown"></div>
+    </div>
+    <div class="chips">
+      <span class="chip" data-dest="Amalfi Coast, Italy">Amalfi Coast</span>
+      <span class="chip" data-dest="Kyoto, Japan">Kyoto</span>
+      <span class="chip" data-dest="Santorini, Greece">Santorini</span>
+      <span class="chip" data-dest="Tulum, Mexico">Tulum</span>
+      <span class="chip" data-dest="Bali, Indonesia">Bali</span>
+      <span class="chip" data-dest="Marrakech, Morocco">Marrakech</span>
+    </div>
+  </div>
+
+  <div class="where-footer">
+    <div class="wf-left">142k trips planned</div>
+    <div class="wf-middle">
+      <div class="wf-stat"><span class="wf-num">89</span><div class="wf-label">Countries</div></div>
+      <div class="wf-div"></div>
+      <div class="wf-stat"><span class="wf-num">4.9</span><div class="wf-label">Avg rating</div></div>
+    </div>
+    <div class="wf-left">Early access</div>
+  </div>
+</div>
+
+
+<!-- ══ STEP 2: WHEN ══ -->
+<div id="step-when" class="step">
+  <button class="step-back" id="back-btn">← Back</button>
+  <div class="step-logo">wandr</div>
+
+  <div class="when-content">
+    <div class="step-dots">
+      <div class="sd done" id="dot-1"></div>
+      <div class="sd active" id="dot-2"></div>
+      <div class="sd" id="dot-3"></div>
+    </div>
+
+    <div class="dest-badge">
+      <span>📍</span>
+      <span id="dest-badge-text">Amalfi Coast, Italy</span>
+    </div>
+    <h2 class="when-headline">When do you<br>want to go?</h2>
+
+    <div class="dur-pills">
+      <span class="dur-pill" data-nights="3">Weekend</span>
+      <span class="dur-pill" data-nights="5">5 nights</span>
+      <span class="dur-pill" data-nights="7">1 week</span>
+      <span class="dur-pill" data-nights="10">10 nights</span>
+      <span class="dur-pill" data-nights="14">2 weeks</span>
+    </div>
+
+    <div class="cal-card">
+      <div class="cal-head">
+        <button class="cal-nav-btn" id="prev-mo-btn">‹</button>
+        <div class="cal-month" id="cal-mo-label">June 2025</div>
+        <button class="cal-nav-btn" id="next-mo-btn">›</button>
+      </div>
+      <div class="cal-body">
+        <div class="cal-dow">
+          <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+        </div>
+        <div class="cal-days" id="cal-days"></div>
+      </div>
+      <div class="date-row">
+        <div class="date-box">
+          <div class="db-label">Check-in</div>
+          <div class="db-val ph" id="db-from-val">Select date</div>
+        </div>
+        <div class="date-box">
+          <div class="db-label">Check-out</div>
+          <div class="db-val ph" id="db-to-val">Select date</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="go-btn" id="go-btn" disabled>Let's wandr ✦</button>
+  </div>
+</div>
+
+
+<!-- ══ STEP 3: CONFIRMATION ══ -->
+<div id="step-results" class="step">
+  <nav class="results-nav">
+    <div class="rn-logo">wandr</div>
+    <div class="rn-trip" id="rn-trip-crumb">
+      <div>
+        <div class="rn-dest" id="rn-dest"></div>
+        <div class="rn-dates" id="rn-dates"></div>
+      </div>
+      <span class="rn-edit">Edit</span>
+    </div>
+    <div></div>
+  </nav>
+
+  <div class="confirm-body">
+    <div class="confirm-check">
+      <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+
+    <h2 class="confirm-headline">You're on the list.</h2>
+    <p class="confirm-sub">We're building wandr now. We'll reach out when it's ready for <span class="confirm-dest" id="confirm-dest-text"></span>.</p>
+    <p class="confirm-dates" id="confirm-dates-text"></p>
+
+    <div class="email-wrap">
+      <div class="email-row" id="email-row">
+        <input class="email-input" type="email" id="email-input" placeholder="Your email address">
+        <button class="email-btn" id="email-btn">Notify me</button>
+      </div>
+      <div class="email-success" id="email-success">Got it — we'll be in touch ✦</div>
+      <p class="email-hint">No spam. Just a note when we launch.</p>
+    </div>
+
+    <div class="confirm-divider"></div>
+    <p class="confirm-share-label">Know someone who'd love this?</p>
+    <div class="confirm-actions">
+      <button class="confirm-btn" id="share-btn">Share wandr</button>
+      <button class="confirm-btn" id="restart-btn">Search another trip</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+// ── DESTINATIONS DATABASE ──
+var DESTINATIONS = [
+  // Europe
+  {name:'Amalfi Coast',      country:'Italy',       type:'Region',       emoji:'🇮🇹'},
+  {name:'Rome',              country:'Italy',       type:'City',         emoji:'🇮🇹'},
+  {name:'Florence',          country:'Italy',       type:'City',         emoji:'🇮🇹'},
+  {name:'Venice',            country:'Italy',       type:'City',         emoji:'🇮🇹'},
+  {name:'Milan',             country:'Italy',       type:'City',         emoji:'🇮🇹'},
+  {name:'Positano',          country:'Italy',       type:'Town',         emoji:'🇮🇹'},
+  {name:'Santorini',         country:'Greece',      type:'Island',       emoji:'🇬🇷'},
+  {name:'Mykonos',           country:'Greece',      type:'Island',       emoji:'🇬🇷'},
+  {name:'Athens',            country:'Greece',      type:'City',         emoji:'🇬🇷'},
+  {name:'Paris',             country:'France',      type:'City',         emoji:'🇫🇷'},
+  {name:'Côte d\'Azur',      country:'France',      type:'Region',       emoji:'🇫🇷'},
+  {name:'Bordeaux',          country:'France',      type:'City',         emoji:'🇫🇷'},
+  {name:'Barcelona',         country:'Spain',       type:'City',         emoji:'🇪🇸'},
+  {name:'Madrid',            country:'Spain',       type:'City',         emoji:'🇪🇸'},
+  {name:'Ibiza',             country:'Spain',       type:'Island',       emoji:'🇪🇸'},
+  {name:'Mallorca',          country:'Spain',       type:'Island',       emoji:'🇪🇸'},
+  {name:'Seville',           country:'Spain',       type:'City',         emoji:'🇪🇸'},
+  {name:'Lisbon',            country:'Portugal',    type:'City',         emoji:'🇵🇹'},
+  {name:'Porto',             country:'Portugal',    type:'City',         emoji:'🇵🇹'},
+  {name:'Algarve',           country:'Portugal',    type:'Region',       emoji:'🇵🇹'},
+  {name:'Amsterdam',         country:'Netherlands', type:'City',         emoji:'🇳🇱'},
+  {name:'London',            country:'UK',          type:'City',         emoji:'🇬🇧'},
+  {name:'Edinburgh',         country:'UK',          type:'City',         emoji:'🇬🇧'},
+  {name:'Cotswolds',         country:'UK',          type:'Region',       emoji:'🇬🇧'},
+  {name:'Dublin',            country:'Ireland',     type:'City',         emoji:'🇮🇪'},
+  {name:'Zurich',            country:'Switzerland', type:'City',         emoji:'🇨🇭'},
+  {name:'Swiss Alps',        country:'Switzerland', type:'Region',       emoji:'🇨🇭'},
+  {name:'Vienna',            country:'Austria',     type:'City',         emoji:'🇦🇹'},
+  {name:'Prague',            country:'Czech Republic', type:'City',      emoji:'🇨🇿'},
+  {name:'Budapest',          country:'Hungary',     type:'City',         emoji:'🇭🇺'},
+  {name:'Dubrovnik',         country:'Croatia',     type:'City',         emoji:'🇭🇷'},
+  {name:'Hvar',              country:'Croatia',     type:'Island',       emoji:'🇭🇷'},
+  {name:'Copenhagen',        country:'Denmark',     type:'City',         emoji:'🇩🇰'},
+  {name:'Stockholm',         country:'Sweden',      type:'City',         emoji:'🇸🇪'},
+  {name:'Reykjavik',         country:'Iceland',     type:'City',         emoji:'🇮🇸'},
+  {name:'Marrakech',         country:'Morocco',     type:'City',         emoji:'🇲🇦'},
+  {name:'Amalfi',            country:'Italy',       type:'Town',         emoji:'🇮🇹'},
+  // Asia
+  {name:'Tokyo',             country:'Japan',       type:'City',         emoji:'🇯🇵'},
+  {name:'Kyoto',             country:'Japan',       type:'City',         emoji:'🇯🇵'},
+  {name:'Osaka',             country:'Japan',       type:'City',         emoji:'🇯🇵'},
+  {name:'Hokkaido',          country:'Japan',       type:'Region',       emoji:'🇯🇵'},
+  {name:'Bali',              country:'Indonesia',   type:'Island',       emoji:'🇮🇩'},
+  {name:'Ubud',              country:'Indonesia',   type:'Town',         emoji:'🇮🇩'},
+  {name:'Bangkok',           country:'Thailand',    type:'City',         emoji:'🇹🇭'},
+  {name:'Chiang Mai',        country:'Thailand',    type:'City',         emoji:'🇹🇭'},
+  {name:'Phuket',            country:'Thailand',    type:'Island',       emoji:'🇹🇭'},
+  {name:'Koh Samui',         country:'Thailand',    type:'Island',       emoji:'🇹🇭'},
+  {name:'Singapore',         country:'Singapore',   type:'City',         emoji:'🇸🇬'},
+  {name:'Hong Kong',         country:'Hong Kong',   type:'City',         emoji:'🇭🇰'},
+  {name:'Seoul',             country:'South Korea', type:'City',         emoji:'🇰🇷'},
+  {name:'Jeju Island',       country:'South Korea', type:'Island',       emoji:'🇰🇷'},
+  {name:'Maldives',          country:'Maldives',    type:'Islands',      emoji:'🇲🇻'},
+  {name:'Sri Lanka',         country:'Sri Lanka',   type:'Country',      emoji:'🇱🇰'},
+  {name:'Nepal',             country:'Nepal',       type:'Country',      emoji:'🇳🇵'},
+  {name:'Vietnam',           country:'Vietnam',     type:'Country',      emoji:'🇻🇳'},
+  {name:'Hanoi',             country:'Vietnam',     type:'City',         emoji:'🇻🇳'},
+  {name:'Ho Chi Minh City',  country:'Vietnam',     type:'City',         emoji:'🇻🇳'},
+  {name:'Hoi An',            country:'Vietnam',     type:'Town',         emoji:'🇻🇳'},
+  {name:'Halong Bay',        country:'Vietnam',     type:'Region',       emoji:'🇻🇳'},
+  {name:'Luang Prabang',     country:'Laos',        type:'City',         emoji:'🇱🇦'},
+  {name:'Angkor Wat',        country:'Cambodia',    type:'Region',       emoji:'🇰🇭'},
+  // Americas
+  {name:'New York',          country:'USA',         type:'City',         emoji:'🇺🇸'},
+  {name:'Los Angeles',       country:'USA',         type:'City',         emoji:'🇺🇸'},
+  {name:'Miami',             country:'USA',         type:'City',         emoji:'🇺🇸'},
+  {name:'Hawaii',            country:'USA',         type:'Islands',      emoji:'🇺🇸'},
+  {name:'New Orleans',       country:'USA',         type:'City',         emoji:'🇺🇸'},
+  {name:'San Francisco',     country:'USA',         type:'City',         emoji:'🇺🇸'},
+  {name:'Nashville',         country:'USA',         type:'City',         emoji:'🇺🇸'},
+  {name:'Tulum',             country:'Mexico',      type:'Town',         emoji:'🇲🇽'},
+  {name:'Mexico City',       country:'Mexico',      type:'City',         emoji:'🇲🇽'},
+  {name:'Cabo San Lucas',    country:'Mexico',      type:'Town',         emoji:'🇲🇽'},
+  {name:'Cartagena',         country:'Colombia',    type:'City',         emoji:'🇨🇴'},
+  {name:'Buenos Aires',      country:'Argentina',   type:'City',         emoji:'🇦🇷'},
+  {name:'Patagonia',         country:'Argentina',   type:'Region',       emoji:'🇦🇷'},
+  {name:'Rio de Janeiro',    country:'Brazil',      type:'City',         emoji:'🇧🇷'},
+  {name:'Machu Picchu',      country:'Peru',        type:'Region',       emoji:'🇵🇪'},
+  {name:'Lima',              country:'Peru',        type:'City',         emoji:'🇵🇪'},
+  {name:'Havana',            country:'Cuba',        type:'City',         emoji:'🇨🇺'},
+  // Africa & Middle East
+  {name:'Cape Town',         country:'South Africa',type:'City',         emoji:'🇿🇦'},
+  {name:'Zanzibar',          country:'Tanzania',    type:'Island',       emoji:'🇹🇿'},
+  {name:'Serengeti',         country:'Tanzania',    type:'Region',       emoji:'🇹🇿'},
+  {name:'Cairo',             country:'Egypt',       type:'City',         emoji:'🇪🇬'},
+  {name:'Dubai',             country:'UAE',         type:'City',         emoji:'🇦🇪'},
+  {name:'Abu Dhabi',         country:'UAE',         type:'City',         emoji:'🇦🇪'},
+  {name:'Nairobi',           country:'Kenya',       type:'City',         emoji:'🇰🇪'},
+  {name:'Masai Mara',        country:'Kenya',       type:'Region',       emoji:'🇰🇪'},
+  // Oceania
+  {name:'Sydney',            country:'Australia',   type:'City',         emoji:'🇦🇺'},
+  {name:'Melbourne',         country:'Australia',   type:'City',         emoji:'🇦🇺'},
+  {name:'Great Barrier Reef',country:'Australia',   type:'Region',       emoji:'🇦🇺'},
+  {name:'Auckland',          country:'New Zealand', type:'City',         emoji:'🇳🇿'},
+  {name:'Queenstown',        country:'New Zealand', type:'City',         emoji:'🇳🇿'},
+  {name:'Fiji',              country:'Fiji',        type:'Islands',      emoji:'🇫🇯'},
+];
+
+// ── STATE ──
+var dest = '';
+var startD = null, endD = null;
+var picking = 'start';
+var now = new Date();
+var calY = now.getFullYear(), calM = now.getMonth();
+var ddHighlight = -1;
+var ddVisible = false;
+
+var MONTHS = ['January','February','March','April','May','June',
+              'July','August','September','October','November','December'];
+
+// ── DROPDOWN ──
+var input    = document.getElementById('dest-input');
+var dropdown = document.getElementById('dest-dropdown');
+
+function highlightQuery(text, query) {
+  if (!query) return text;
+  var idx = text.toLowerCase().indexOf(query.toLowerCase());
+  if (idx === -1) return text;
+  return text.substring(0, idx) +
+    '<span class="dd-match">' + text.substring(idx, idx + query.length) + '</span>' +
+    text.substring(idx + query.length);
+}
+
+function renderDropdown(query) {
+  var q = query.trim().toLowerCase();
+
+  // Which destinations to show
+  var filtered;
+  if (!q) {
+    // Show trending picks when empty
+    filtered = [
+      {name:'Amalfi Coast', country:'Italy',   type:'Region',  emoji:'🇮🇹'},
+      {name:'Kyoto',        country:'Japan',   type:'City',    emoji:'🇯🇵'},
+      {name:'Santorini',    country:'Greece',  type:'Island',  emoji:'🇬🇷'},
+      {name:'Tulum',        country:'Mexico',  type:'Town',    emoji:'🇲🇽'},
+      {name:'Bali',         country:'Indonesia',type:'Island', emoji:'🇮🇩'},
+      {name:'Marrakech',    country:'Morocco', type:'City',    emoji:'🇲🇦'},
+    ];
+  } else {
+    filtered = DESTINATIONS.filter(function(d) {
+      return d.name.toLowerCase().indexOf(q) !== -1 ||
+             d.country.toLowerCase().indexOf(q) !== -1;
+    }).slice(0, 8);
+  }
+
+  if (filtered.length === 0) {
+    dropdown.innerHTML = '<div class="dd-empty">No results for "' + query + '"</div>';
+    openDropdown();
+    return;
+  }
+
+  var label = !q ? '<div class="dd-section-label">Popular destinations</div>' :
+                   '<div class="dd-section-label">Destinations</div>';
+
+  var html = label + filtered.map(function(d, i) {
+    var nameHtml    = highlightQuery(d.name, query);
+    var countryHtml = highlightQuery(d.country, query);
+    return '<div class="dd-item" data-index="' + i + '" data-value="' + d.name + ', ' + d.country + '">' +
+      '<div class="dd-icon">' + d.emoji + '</div>' +
+      '<div><div class="dd-name">' + nameHtml + '</div>' +
+      '<div class="dd-type">' + countryHtml + ' · ' + d.type + '</div></div>' +
+    '</div>';
+  }).join('');
+
+  dropdown.innerHTML = html;
+  ddHighlight = -1;
+
+  // Click handlers on items
+  dropdown.querySelectorAll('.dd-item').forEach(function(item) {
+    item.addEventListener('mousedown', function(e) {
+      e.preventDefault(); // prevent blur from firing first
+      selectDest(item.getAttribute('data-value'));
+    });
+  });
+
+  openDropdown();
+}
+
+function openDropdown() {
+  dropdown.classList.add('open');
+  ddVisible = true;
+}
+
+function closeDropdown() {
+  dropdown.classList.remove('open');
+  ddVisible = false;
+  ddHighlight = -1;
+}
+
+function selectDest(value) {
+  input.value = value;
+  closeDropdown();
+  goWhen();
+}
+
+function updateHighlight(items) {
+  items.forEach(function(item, i) {
+    item.classList.toggle('highlighted', i === ddHighlight);
+  });
+}
+
+// Input events
+input.addEventListener('input', function() {
+  renderDropdown(input.value);
+});
+
+input.addEventListener('focus', function() {
+  renderDropdown(input.value);
+});
+
+input.addEventListener('blur', function() {
+  setTimeout(closeDropdown, 150);
+});
+
+input.addEventListener('keydown', function(e) {
+  var items = dropdown.querySelectorAll('.dd-item');
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    ddHighlight = Math.min(ddHighlight + 1, items.length - 1);
+    updateHighlight(items);
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    ddHighlight = Math.max(ddHighlight - 1, -1);
+    updateHighlight(items);
+  } else if (e.key === 'Enter') {
+    if (ddHighlight >= 0 && items[ddHighlight]) {
+      selectDest(items[ddHighlight].getAttribute('data-value'));
+    } else {
+      goWhen();
+    }
+  } else if (e.key === 'Escape') {
+    closeDropdown();
+  }
+});
+
+// Search button
+document.getElementById('search-btn').addEventListener('click', goWhen);
+
+// ── STEP NAVIGATION ──
+function goTo(id) {
+  document.querySelectorAll('.step').forEach(function(s) {
+    s.classList.remove('active');
+  });
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ── STEP 1: WHERE ──
+function goWhen() {
+  var v = input.value.trim();
+  if (!v) { input.focus(); return; }
+  dest = v;
+  document.getElementById('dest-badge-text').textContent = dest;
+  closeDropdown();
+  goTo('step-when');
+}
+
+// Chips
+document.querySelectorAll('.chip').forEach(function(chip) {
+  chip.addEventListener('click', function() {
+    input.value = chip.getAttribute('data-dest');
+    goWhen();
+  });
+});
+
+// ── BACK ──
+document.getElementById('back-btn').addEventListener('click', function() {
+  goTo('step-where');
+});
+
+// ── CALENDAR ──
+function renderCal() {
+  document.getElementById('cal-mo-label').textContent = MONTHS[calM] + ' ' + calY;
+  var grid = document.getElementById('cal-days');
+  grid.innerHTML = '';
+  var first = new Date(calY, calM, 1).getDay();
+  var days  = new Date(calY, calM + 1, 0).getDate();
+  var today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  for (var i = 0; i < first; i++) {
+    var blank = document.createElement('div');
+    blank.className = 'cday empty';
+    grid.appendChild(blank);
+  }
+
+  for (var d = 1; d <= days; d++) {
+    var dt = new Date(calY, calM, d);
+    dt.setHours(0, 0, 0, 0);
+    var el = document.createElement('div');
+    el.className = 'cday';
+    el.textContent = d;
+
+    if (dt < today) {
+      el.classList.add('past');
+    } else {
+      if (startD && dt.getTime() === startD.getTime()) el.classList.add('sel-start');
+      if (endD   && dt.getTime() === endD.getTime())   el.classList.add('sel-end');
+      if (startD && endD && dt > startD && dt < endD)  el.classList.add('in-range');
+      if (dt.toDateString() === today.toDateString())  el.classList.add('today');
+      (function(date) {
+        el.addEventListener('click', function() { pickDay(date); });
+      })(dt);
+    }
+    grid.appendChild(el);
+  }
+  updateDateBoxes();
+}
+
+function pickDay(dt) {
+  if (picking === 'start' || !startD) {
+    startD = dt; endD = null; picking = 'end';
+  } else {
+    if (dt < startD) { endD = startD; startD = dt; }
+    else { endD = dt; }
+    picking = 'start';
+  }
+  renderCal();
+}
+
+document.getElementById('prev-mo-btn').addEventListener('click', function() {
+  calM--; if (calM < 0) { calM = 11; calY--; } renderCal();
+});
+document.getElementById('next-mo-btn').addEventListener('click', function() {
+  calM++; if (calM > 11) { calM = 0; calY++; } renderCal();
+});
+
+document.querySelectorAll('.dur-pill').forEach(function(pill) {
+  pill.addEventListener('click', function() {
+    document.querySelectorAll('.dur-pill').forEach(function(p) { p.classList.remove('active'); });
+    pill.classList.add('active');
+    if (!startD) { startD = new Date(); startD.setHours(0,0,0,0); }
+    var n = parseInt(pill.getAttribute('data-nights'), 10);
+    endD = new Date(startD); endD.setDate(endD.getDate() + n);
+    renderCal();
+  });
+});
+
+function updateDateBoxes() {
+  var fmt = function(d) {
+    return d ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : null;
+  };
+  var fEl = document.getElementById('db-from-val');
+  var tEl = document.getElementById('db-to-val');
+  if (startD) { fEl.textContent = fmt(startD); fEl.className = 'db-val'; }
+  else        { fEl.textContent = 'Select date'; fEl.className = 'db-val ph'; }
+  if (endD)   { tEl.textContent = fmt(endD); tEl.className = 'db-val'; }
+  else        { tEl.textContent = 'Select date'; tEl.className = 'db-val ph'; }
+  document.getElementById('go-btn').disabled = !(startD && endD);
+}
+
+document.getElementById('go-btn').addEventListener('click', function() {
+  if (!startD || !endD) return;
+  var fmt = function(d) { return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
+  var nights    = Math.round((endD - startD) / 86400000);
+  var destShort = dest.split(',')[0];
+  var datesStr  = fmt(startD) + ' – ' + fmt(endD) + ' · ' + nights + ' nights';
+  document.getElementById('rn-dest').textContent           = destShort;
+  document.getElementById('rn-dates').textContent          = datesStr;
+  document.getElementById('confirm-dest-text').textContent = destShort;
+  document.getElementById('confirm-dates-text').textContent = datesStr;
+  goTo('step-results');
+});
+
+// ── CONFIRMATION ──
+document.getElementById('rn-trip-crumb').addEventListener('click', function() { goTo('step-when'); });
+
+document.getElementById('email-btn').addEventListener('click', function() {
+  var val = document.getElementById('email-input').value.trim();
+  if (!val || !val.includes('@')) {
+    document.getElementById('email-row').style.borderColor = '#E74C3C';
+    document.getElementById('email-input').focus();
+    return;
+  }
+  document.getElementById('email-row').style.display = 'none';
+  document.getElementById('email-success').style.display = 'block';
+  console.log('Waitlist signup:', val, dest);
+});
+
+document.getElementById('email-input').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') document.getElementById('email-btn').click();
+});
+
+document.getElementById('share-btn').addEventListener('click', function() {
+  if (navigator.share) {
+    navigator.share({ title: 'wandr', text: 'Plan trips like a creative', url: window.location.href });
+  } else {
+    navigator.clipboard.writeText(window.location.href).then(function() {
+      var btn = document.getElementById('share-btn');
+      btn.textContent = 'Link copied!';
+      setTimeout(function() { btn.textContent = 'Share wandr'; }, 2000);
+    });
+  }
+});
+
+document.getElementById('restart-btn').addEventListener('click', function() {
+  input.value = '';
+  goTo('step-where');
+});
+
+// ── INIT ──
+renderCal();
+</script>
+</body>
+</html>
