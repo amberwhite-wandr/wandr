@@ -682,9 +682,43 @@ document.getElementById('email-btn').addEventListener('click', function() {
     document.getElementById('email-input').focus();
     return;
   }
-  document.getElementById('email-row').style.display = 'none';
-  document.getElementById('email-success').style.display = 'block';
-  window.open('https://tally.so/r/Y5rEpN', '_blank');
+
+  var btn = document.getElementById('email-btn');
+  btn.textContent = '...';
+  btn.disabled = true;
+
+  // Hidden iframe — submits to Tally silently in the background
+  var iframe = document.createElement('iframe');
+  iframe.name = 'tally-iframe';
+  iframe.style.display = 'none';
+  document.body.appendChild(iframe);
+
+  var form = document.createElement('form');
+  form.method = 'POST';
+  form.action = 'https://tally.so/r/Y5rEpN';
+  form.target = 'tally-iframe';
+  form.style.display = 'none';
+
+  var emailField = document.createElement('input');
+  emailField.type = 'hidden';
+  emailField.name = 'email';
+  emailField.value = val;
+  form.appendChild(emailField);
+
+  var destField = document.createElement('input');
+  destField.type = 'hidden';
+  destField.name = 'destination';
+  destField.value = dest;
+  form.appendChild(destField);
+
+  document.body.appendChild(form);
+  form.submit();
+
+  // Show success immediately — don't wait on the network
+  setTimeout(function() {
+    document.getElementById('email-row').style.display = 'none';
+    document.getElementById('email-success').style.display = 'block';
+  }, 400);
 });
 
 document.getElementById('email-input').addEventListener('keydown', function(e) {
