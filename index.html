@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>wandr</title>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script async src="https://tally.so/widgets/embed.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -682,43 +683,22 @@ document.getElementById('email-btn').addEventListener('click', function() {
     document.getElementById('email-input').focus();
     return;
   }
-
-  var btn = document.getElementById('email-btn');
-  btn.textContent = '...';
-  btn.disabled = true;
-
-  // Hidden iframe — submits to Tally silently in the background
-  var iframe = document.createElement('iframe');
-  iframe.name = 'tally-iframe';
-  iframe.style.display = 'none';
-  document.body.appendChild(iframe);
-
-  var form = document.createElement('form');
-  form.method = 'POST';
-  form.action = 'https://tally.so/r/Y5rEpN';
-  form.target = 'tally-iframe';
-  form.style.display = 'none';
-
-  var emailField = document.createElement('input');
-  emailField.type = 'hidden';
-  emailField.name = 'email';
-  emailField.value = val;
-  form.appendChild(emailField);
-
-  var destField = document.createElement('input');
-  destField.type = 'hidden';
-  destField.name = 'destination';
-  destField.value = dest;
-  form.appendChild(destField);
-
-  document.body.appendChild(form);
-  form.submit();
-
-  // Show success immediately — don't wait on the network
-  setTimeout(function() {
-    document.getElementById('email-row').style.display = 'none';
-    document.getElementById('email-success').style.display = 'block';
-  }, 400);
+  // Open Tally as a popup overlay — stays on the page, collects the email properly
+  // Pass the email as a hidden field so they don't have to type it again
+  Tally.openPopup('Y5rEpN', {
+    layout: 'modal',
+    width: 480,
+    hiddenFields: {
+      email: val,
+      destination: dest
+    },
+    onSubmit: function() {
+      // Once they submit in the popup, close it and show success on our page
+      Tally.closePopup('Y5rEpN');
+      document.getElementById('email-row').style.display = 'none';
+      document.getElementById('email-success').style.display = 'block';
+    }
+  });
 });
 
 document.getElementById('email-input').addEventListener('keydown', function(e) {
